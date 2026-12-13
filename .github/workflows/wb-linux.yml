@@ -25,6 +25,11 @@ jobs:
       - name: Install Linux system dependencies
         run: |
           sudo apt-get update
+          # libvulkan-dev + glslc + spirv-headers let transcribe-cpp-sys build
+          # ggml's Vulkan backend (the Linux `vulkan` feature): ggml-vulkan's
+          # CMake does find_package(SPIRV-Headers CONFIG REQUIRED), and without
+          # the package the whole configure step fails. Same apt set as the
+          # upstream test workflow.
           sudo apt-get install -y \
             build-essential \
             cmake \
@@ -40,7 +45,8 @@ jobs:
             libopenblas-dev \
             libxdo-dev \
             libvulkan-dev \
-            glslc
+            glslc \
+            spirv-headers
 
       - uses: oven-sh/setup-bun@v2
         with:
