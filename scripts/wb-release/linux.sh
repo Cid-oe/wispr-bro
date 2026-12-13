@@ -51,7 +51,15 @@ fi
 echo "linux.sh: building llama-server sidecar..."
 ./ci/llama-server/build.sh --if-missing
 
+# Updater artifacts are signed with TAURI_SIGNING_PRIVATE_KEY. Without that key
+# tauri exits 1 with "A public key has been found, but no private key", after it
+# has already written the deb and the AppImage, because the fork config carries
+# an updater pubkey and createUpdaterArtifacts is on. There is nothing to sign
+# with here, so skip the updater artifacts and keep the bundles.
 ARGS=(--config src-tauri/tauri.fork.conf.json)
+if [[ -z "${TAURI_SIGNING_PRIVATE_KEY:-}" ]]; then
+  ARGS+=(--config src-tauri/tauri.noupdater.conf.json)
+fi
 if [[ "${NO_BUNDLE}" -eq 1 ]]; then
   ARGS+=(--no-bundle)
 elif [[ -n "${BUNDLES}" ]]; then
