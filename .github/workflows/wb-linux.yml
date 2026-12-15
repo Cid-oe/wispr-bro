@@ -77,6 +77,16 @@ jobs:
       - name: Build Wispr Bro Linux packages (deb, appimage)
         run: ./scripts/wb-release/linux.sh --bundles deb,appimage
 
+      - name: Upload Linux bundles (deb, appimage)
+        uses: actions/upload-artifact@v7
+        with:
+          name: wb-linux-deb-appimage-${{ github.run_number }}-${{ github.sha }}
+          path: |
+            src-tauri/target/release/bundle/deb/*.deb
+            src-tauri/target/release/bundle/appimage/*.AppImage
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Verify sidecar and bundles
         run: |
           test -x src-tauri/target/wb-sidecar/llama-server-x86_64-unknown-linux-gnu
